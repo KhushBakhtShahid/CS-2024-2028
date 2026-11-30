@@ -1,0 +1,6 @@
+connect {
+    packet byte x = 5.
+    packet byte y = x @ 2.
+    broadcast(y).
+}
+disconnect

@@ -1,0 +1,12 @@
+connect {
+    packet byte r = 0.
+
+    channel byte add(byte a, byte b) network {
+        respond a + b.
+    }
+
+    update r to send add(1).
+    update r to send missing(1, 2).
+    update r to send add(1, "two").
+}
+disconnect

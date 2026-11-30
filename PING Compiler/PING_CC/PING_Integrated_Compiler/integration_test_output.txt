@@ -1,0 +1,104 @@
+================ PING COMPILER ================
+
+[ PHASE 1: LEXICAL ANALYSIS ]
+================ PING LEXER ================
+
+TOKEN LIST
+TOKEN TYPE            LEXEME                   LINE      COLUMN
+------------------------------------------------------------
+CONNECT               connect                  1         1
+LEFT_BRACE            {                        1         9
+PACKET                packet                   2         5
+BYTE                  byte                     2         12
+IDENTIFIER            count                    2         17
+ASSIGN                =                        2         23
+INTEGER_LITERAL       1                        2         25
+DOT                   .                        2         26
+CHANNEL               channel                  3         5
+BYTE                  byte                     3         13
+IDENTIFIER            add                      3         18
+LEFT_PAREN            (                        3         21
+BYTE                  byte                     3         22
+IDENTIFIER            first                    3         27
+COMMA                 ,                        3         32
+BYTE                  byte                     3         34
+IDENTIFIER            second                   3         39
+RIGHT_PAREN           )                        3         45
+NETWORK               network                  3         47
+LEFT_BRACE            {                        3         55
+RESPOND               respond                  4         9
+IDENTIFIER            first                    4         17
+PLUS                  +                        4         23
+IDENTIFIER            second                   4         25
+DOT                   .                        4         31
+RIGHT_BRACE           }                        5         5
+UPDATE                update                   6         5
+IDENTIFIER            count                    6         12
+TO                    to                       6         18
+SEND                  send                     6         21
+IDENTIFIER            add                      6         26
+LEFT_PAREN            (                        6         29
+IDENTIFIER            count                    6         30
+COMMA                 ,                        6         35
+INTEGER_LITERAL       2                        6         37
+RIGHT_PAREN           )                        6         38
+DOT                   .                        6         39
+BROADCAST             broadcast                7         5
+LEFT_PAREN            (                        7         14
+IDENTIFIER            count                    7         15
+RIGHT_PAREN           )                        7         20
+DOT                   .                        7         21
+RIGHT_BRACE           }                        8         1
+DISCONNECT            disconnect               9         1
+EOF                   EOF                      10        1
+
+================ ERROR REPORT ================
+No lexical errors found.
+LEXICAL ANALYSIS SUCCESSFUL
+
+
+[ PHASE 2: SYNTAX ANALYSIS ]
+
+===== ABSTRACT SYNTAX TREE =====
+Program: PING [line 1]
+  Declaration: count [line 2]
+    DataType: byte [line 2]
+    INTEGER_LITERAL: 1 [line 2]
+  Function: add [line 3]
+    ReturnType: byte [line 3]
+    Parameters [line 3]
+      Parameter: first [line 3]
+        DataType: byte [line 3]
+      Parameter: second [line 3]
+        DataType: byte [line 3]
+    FunctionBody [line 3]
+      Respond [line 4]
+        BinaryExpression: + [line 4]
+          Identifier: first [line 4]
+          Identifier: second [line 4]
+  Assignment: count [line 6]
+    FunctionCall: add [line 6]
+      Identifier: count [line 6]
+      INTEGER_LITERAL: 2 [line 6]
+  Output [line 7]
+    Identifier: count [line 7]
+SYNTAX ANALYSIS PASSED
+
+
+[ PHASE 3: SEMANTIC ANALYSIS ]
+
+========== SYMBOL TABLE ==========
+Name	Type	Scope	Line	Initialized
+count	byte	0	2	Yes
+first	byte	1	3	Yes
+second	byte	1	3	Yes
+==================================
+
+========== SEMANTIC ERRORS ==========
+No semantic errors found.
+Total Errors: 0
+=====================================
+
+SEMANTIC ANALYSIS PASSED
+
+========== COMPILATION SUCCESSFUL ==========

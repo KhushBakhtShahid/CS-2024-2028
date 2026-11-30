@@ -1,0 +1,6 @@
+connect {
+    packet byte age = "twenty".
+    packet signal flag = 10.
+    update total to age + y.
+}
+disconnect

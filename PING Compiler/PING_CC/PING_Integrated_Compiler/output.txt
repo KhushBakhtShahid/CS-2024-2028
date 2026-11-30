@@ -1,0 +1,512 @@
+================ PING COMPILER ================
+
+[ PHASE 1: LEXICAL ANALYSIS ]
+================ PING LEXER ================
+
+TOKEN LIST
+TOKEN TYPE            LEXEME                   LINE      COLUMN
+------------------------------------------------------------
+CONNECT               connect                  2         1
+LEFT_BRACE            {                        2         9
+PACKET                packet                   8         5
+BYTE                  byte                     8         12
+IDENTIFIER            score                    8         17
+ASSIGN                =                        8         23
+INTEGER_LITERAL       85                       8         25
+DOT                   .                        8         27
+PACKET                packet                   9         5
+BYTE                  byte                     9         12
+IDENTIFIER            counter                  9         17
+ASSIGN                =                        9         25
+INTEGER_LITERAL       1                        9         27
+DOT                   .                        9         28
+PACKET                packet                   10        5
+DECIMAL               decimal                  10        12
+IDENTIFIER            price                    10        20
+ASSIGN                =                        10        26
+DECIMAL_LITERAL       12.5                     10        28
+DOT                   .                        10        32
+PACKET                packet                   11        5
+MESSAGE               message                  11        12
+IDENTIFIER            userName                 11        20
+DOT                   .                        11        28
+PACKET                packet                   12        5
+GLYPH                 glyph                    12        12
+IDENTIFIER            grade                    12        18
+ASSIGN                =                        12        24
+CHAR_LITERAL          'A'                      12        26
+DOT                   .                        12        29
+PACKET                packet                   13        5
+GLYPH                 glyph                    13        12
+IDENTIFIER            newlineChar              13        18
+ASSIGN                =                        13        30
+CHAR_LITERAL          '\n'                     13        32
+DOT                   .                        13        36
+PACKET                packet                   14        5
+SIGNAL                signal                   14        12
+IDENTIFIER            active                   14        19
+ASSIGN                =                        14        26
+BOOLEAN_LITERAL       true                     14        28
+DOT                   .                        14        32
+PACKET                packet                   17        5
+MESSAGE               message                  17        12
+IDENTIFIER            note                     17        20
+ASSIGN                =                        17        25
+STRING_LITERAL        "PING\nCompiler\tTest"   17        27
+DOT                   .                        17        49
+PACKET                packet                   20        5
+BYTE                  byte                     20        12
+IDENTIFIER            arithmetic               20        17
+ASSIGN                =                        20        28
+LEFT_PAREN            (                        20        30
+INTEGER_LITERAL       10                       20        31
+PLUS                  +                        20        34
+INTEGER_LITERAL       5                        20        36
+MULTIPLY              *                        20        38
+INTEGER_LITERAL       2                        20        40
+RIGHT_PAREN           )                        20        41
+MINUS                 -                        20        43
+INTEGER_LITERAL       6                        20        45
+DIVIDE                /                        20        47
+INTEGER_LITERAL       2                        20        49
+MODULUS               %                        20        51
+INTEGER_LITERAL       3                        20        53
+DOT                   .                        20        54
+PACKET                packet                   23        5
+DECIMAL               decimal                  23        12
+IDENTIFIER            adjustment               23        20
+ASSIGN                =                        23        31
+MINUS                 -                        23        33
+DECIMAL_LITERAL       2.5                      23        34
+DOT                   .                        23        37
+PACKET                packet                   26        5
+BYTE                  byte                     26        12
+IDENTIFIER            result                   26        17
+ASSIGN                =                        26        24
+INTEGER_LITERAL       0                        26        26
+DOT                   .                        26        27
+PACKET                packet                   27        5
+DECIMAL               decimal                  27        12
+IDENTIFIER            total                    27        20
+ASSIGN                =                        27        26
+DECIMAL_LITERAL       0.0                      27        28
+DOT                   .                        27        31
+CHANNEL               channel                  35        5
+VOID                  void                     35        13
+IDENTIFIER            greet                    35        18
+LEFT_PAREN            (                        35        23
+RIGHT_PAREN           )                        35        24
+NETWORK               network                  35        26
+LEFT_BRACE            {                        35        34
+BROADCAST             broadcast                36        9
+LEFT_PAREN            (                        36        18
+STRING_LITERAL        "Welcome to PING"        36        19
+RIGHT_PAREN           )                        36        36
+DOT                   .                        36        37
+RIGHT_BRACE           }                        37        5
+CHANNEL               channel                  40        5
+BYTE                  byte                     40        13
+IDENTIFIER            add                      40        18
+LEFT_PAREN            (                        40        21
+BYTE                  byte                     40        22
+IDENTIFIER            first                    40        27
+COMMA                 ,                        40        32
+BYTE                  byte                     40        34
+IDENTIFIER            second                   40        39
+RIGHT_PAREN           )                        40        45
+NETWORK               network                  40        47
+LEFT_BRACE            {                        40        55
+RESPOND               respond                  41        9
+IDENTIFIER            first                    41        17
+PLUS                  +                        41        23
+IDENTIFIER            second                   41        25
+DOT                   .                        41        31
+RIGHT_BRACE           }                        42        5
+CHANNEL               channel                  45        5
+DECIMAL               decimal                  45        13
+IDENTIFIER            calculate                45        21
+LEFT_PAREN            (                        45        30
+DECIMAL               decimal                  45        31
+IDENTIFIER            amount                   45        39
+COMMA                 ,                        45        45
+DECIMAL               decimal                  45        47
+IDENTIFIER            tax                      45        55
+RIGHT_PAREN           )                        45        58
+NETWORK               network                  45        60
+LEFT_BRACE            {                        45        68
+RESPOND               respond                  46        9
+IDENTIFIER            amount                   46        17
+PLUS                  +                        46        24
+IDENTIFIER            tax                      46        26
+DOT                   .                        46        29
+RIGHT_BRACE           }                        47        5
+UPDATE                update                   55        5
+IDENTIFIER            result                   55        12
+TO                    to                       55        19
+SEND                  send                     55        22
+IDENTIFIER            add                      55        27
+LEFT_PAREN            (                        55        30
+INTEGER_LITERAL       10                       55        31
+COMMA                 ,                        55        33
+INTEGER_LITERAL       20                       55        35
+RIGHT_PAREN           )                        55        37
+DOT                   .                        55        38
+UPDATE                update                   56        5
+IDENTIFIER            total                    56        12
+TO                    to                       56        18
+SEND                  send                     56        21
+IDENTIFIER            calculate                56        26
+LEFT_PAREN            (                        56        35
+IDENTIFIER            price                    56        36
+COMMA                 ,                        56        41
+DECIMAL_LITERAL       2.5                      56        43
+RIGHT_PAREN           )                        56        46
+DOT                   .                        56        47
+SEND                  send                     59        5
+IDENTIFIER            greet                    59        10
+LEFT_PAREN            (                        59        15
+RIGHT_PAREN           )                        59        16
+DOT                   .                        59        17
+RECEIVE               receive                  62        5
+LEFT_PAREN            (                        62        12
+IDENTIFIER            userName                 62        13
+RIGHT_PAREN           )                        62        21
+DOT                   .                        62        22
+BROADCAST             broadcast                63        5
+LEFT_PAREN            (                        63        14
+IDENTIFIER            userName                 63        15
+RIGHT_PAREN           )                        63        23
+DOT                   .                        63        24
+BROADCAST             broadcast                64        5
+LEFT_PAREN            (                        64        14
+IDENTIFIER            note                     64        15
+RIGHT_PAREN           )                        64        19
+DOT                   .                        64        20
+BROADCAST             broadcast                65        5
+LEFT_PAREN            (                        65        14
+IDENTIFIER            grade                    65        15
+RIGHT_PAREN           )                        65        20
+DOT                   .                        65        21
+BROADCAST             broadcast                66        5
+LEFT_PAREN            (                        66        14
+IDENTIFIER            newlineChar              66        15
+RIGHT_PAREN           )                        66        26
+DOT                   .                        66        27
+BROADCAST             broadcast                67        5
+LEFT_PAREN            (                        67        14
+IDENTIFIER            active                   67        15
+RIGHT_PAREN           )                        67        21
+DOT                   .                        67        22
+BROADCAST             broadcast                68        5
+LEFT_PAREN            (                        68        14
+IDENTIFIER            arithmetic               68        15
+RIGHT_PAREN           )                        68        25
+DOT                   .                        68        26
+BROADCAST             broadcast                69        5
+LEFT_PAREN            (                        69        14
+IDENTIFIER            adjustment               69        15
+RIGHT_PAREN           )                        69        25
+DOT                   .                        69        26
+BROADCAST             broadcast                70        5
+LEFT_PAREN            (                        70        14
+IDENTIFIER            result                   70        15
+RIGHT_PAREN           )                        70        21
+DOT                   .                        70        22
+BROADCAST             broadcast                71        5
+LEFT_PAREN            (                        71        14
+IDENTIFIER            total                    71        15
+RIGHT_PAREN           )                        71        20
+DOT                   .                        71        21
+UPDATE                update                   74        5
+IDENTIFIER            score                    74        12
+TO                    to                       74        18
+IDENTIFIER            score                    74        21
+MINUS                 -                        74        27
+INTEGER_LITERAL       1                        74        29
+DOT                   .                        74        30
+ROUTE                 route                    77        5
+LEFT_PAREN            (                        77        11
+LEFT_PAREN            (                        77        12
+IDENTIFIER            score                    77        13
+GREATER_EQUAL         >=                       77        19
+INTEGER_LITERAL       50                       77        22
+AND                   &&                       77        25
+IDENTIFIER            active                   77        28
+EQUAL                 ==                       77        35
+BOOLEAN_LITERAL       true                     77        38
+RIGHT_PAREN           )                        77        42
+OR                    ||                       77        44
+NOT                   !                        77        47
+LEFT_PAREN            (                        77        48
+IDENTIFIER            score                    77        49
+LESS                  <                        77        55
+INTEGER_LITERAL       10                       77        57
+RIGHT_PAREN           )                        77        59
+RIGHT_PAREN           )                        77        60
+NETWORK               network                  77        62
+LEFT_BRACE            {                        77        70
+BROADCAST             broadcast                79        9
+LEFT_PAREN            (                        79        18
+STRING_LITERAL        "Main route executed"    79        19
+RIGHT_PAREN           )                        79        40
+DOT                   .                        79        41
+ROUTE                 route                    82        9
+LEFT_PAREN            (                        82        15
+IDENTIFIER            score                    82        16
+NOT_EQUAL             !=                       82        22
+INTEGER_LITERAL       0                        82        25
+AND                   &&                       82        27
+IDENTIFIER            score                    82        30
+GREATER               >                        82        36
+INTEGER_LITERAL       0                        82        38
+RIGHT_PAREN           )                        82        39
+NETWORK               network                  82        41
+LEFT_BRACE            {                        82        49
+BROADCAST             broadcast                83        13
+LEFT_PAREN            (                        83        22
+STRING_LITERAL        "Nested route executed"  83        23
+RIGHT_PAREN           )                        83        46
+DOT                   .                        83        47
+RIGHT_BRACE           }                        84        9
+FALLBACK              fallback                 85        9
+NETWORK               network                  85        18
+LEFT_BRACE            {                        85        26
+BROADCAST             broadcast                86        13
+LEFT_PAREN            (                        86        22
+STRING_LITERAL        "Nested fallback executed"86        23
+RIGHT_PAREN           )                        86        49
+DOT                   .                        86        50
+RIGHT_BRACE           }                        87        9
+RIGHT_BRACE           }                        89        5
+FALLBACK              fallback                 90        5
+NETWORK               network                  90        14
+LEFT_BRACE            {                        90        22
+BROADCAST             broadcast                91        9
+LEFT_PAREN            (                        91        18
+STRING_LITERAL        "Main fallback executed" 91        19
+RIGHT_PAREN           )                        91        43
+DOT                   .                        91        44
+RIGHT_BRACE           }                        92        5
+TRANSMIT              transmit                 95        5
+LEFT_PAREN            (                        95        14
+IDENTIFIER            counter                  95        15
+LESS_EQUAL            <=                       95        23
+INTEGER_LITERAL       3                        95        26
+RIGHT_PAREN           )                        95        27
+NETWORK               network                  95        29
+LEFT_BRACE            {                        95        37
+BROADCAST             broadcast                96        9
+LEFT_PAREN            (                        96        18
+IDENTIFIER            counter                  96        19
+RIGHT_PAREN           )                        96        26
+DOT                   .                        96        27
+UPDATE                update                   97        9
+IDENTIFIER            counter                  97        16
+TO                    to                       97        24
+IDENTIFIER            counter                  97        27
+PLUS                  +                        97        35
+INTEGER_LITERAL       1                        97        37
+DOT                   .                        97        38
+RIGHT_BRACE           }                        98        5
+RIGHT_BRACE           }                        100       1
+DISCONNECT            disconnect               100       3
+EOF                   EOF                      101       1
+
+================ ERROR REPORT ================
+No lexical errors found.
+LEXICAL ANALYSIS SUCCESSFUL
+
+
+[ PHASE 2: SYNTAX ANALYSIS ]
+
+===== ABSTRACT SYNTAX TREE =====
+Program: PING [line 2]
+  Declaration: score [line 8]
+    DataType: byte [line 8]
+    INTEGER_LITERAL: 85 [line 8]
+  Declaration: counter [line 9]
+    DataType: byte [line 9]
+    INTEGER_LITERAL: 1 [line 9]
+  Declaration: price [line 10]
+    DataType: decimal [line 10]
+    DECIMAL_LITERAL: 12.5 [line 10]
+  Declaration: userName [line 11]
+    DataType: message [line 11]
+  Declaration: grade [line 12]
+    DataType: glyph [line 12]
+    CHAR_LITERAL: 'A' [line 12]
+  Declaration: newlineChar [line 13]
+    DataType: glyph [line 13]
+    CHAR_LITERAL: '\n' [line 13]
+  Declaration: active [line 14]
+    DataType: signal [line 14]
+    BOOLEAN_LITERAL: true [line 14]
+  Declaration: note [line 17]
+    DataType: message [line 17]
+    STRING_LITERAL: "PING\nCompiler\tTest" [line 17]
+  Declaration: arithmetic [line 20]
+    DataType: byte [line 20]
+    BinaryExpression: - [line 20]
+      GroupedExpression [line 20]
+        BinaryExpression: + [line 20]
+          INTEGER_LITERAL: 10 [line 20]
+          BinaryExpression: * [line 20]
+            INTEGER_LITERAL: 5 [line 20]
+            INTEGER_LITERAL: 2 [line 20]
+      BinaryExpression: % [line 20]
+        BinaryExpression: / [line 20]
+          INTEGER_LITERAL: 6 [line 20]
+          INTEGER_LITERAL: 2 [line 20]
+        INTEGER_LITERAL: 3 [line 20]
+  Declaration: adjustment [line 23]
+    DataType: decimal [line 23]
+    UnaryExpression: - [line 23]
+      DECIMAL_LITERAL: 2.5 [line 23]
+  Declaration: result [line 26]
+    DataType: byte [line 26]
+    INTEGER_LITERAL: 0 [line 26]
+  Declaration: total [line 27]
+    DataType: decimal [line 27]
+    DECIMAL_LITERAL: 0.0 [line 27]
+  Function: greet [line 35]
+    ReturnType: void [line 35]
+    Parameters [line 35]
+    FunctionBody [line 35]
+      Output [line 36]
+        STRING_LITERAL: "Welcome to PING" [line 36]
+  Function: add [line 40]
+    ReturnType: byte [line 40]
+    Parameters [line 40]
+      Parameter: first [line 40]
+        DataType: byte [line 40]
+      Parameter: second [line 40]
+        DataType: byte [line 40]
+    FunctionBody [line 40]
+      Respond [line 41]
+        BinaryExpression: + [line 41]
+          Identifier: first [line 41]
+          Identifier: second [line 41]
+  Function: calculate [line 45]
+    ReturnType: decimal [line 45]
+    Parameters [line 45]
+      Parameter: amount [line 45]
+        DataType: decimal [line 45]
+      Parameter: tax [line 45]
+        DataType: decimal [line 45]
+    FunctionBody [line 45]
+      Respond [line 46]
+        BinaryExpression: + [line 46]
+          Identifier: amount [line 46]
+          Identifier: tax [line 46]
+  Assignment: result [line 55]
+    FunctionCall: add [line 55]
+      INTEGER_LITERAL: 10 [line 55]
+      INTEGER_LITERAL: 20 [line 55]
+  Assignment: total [line 56]
+    FunctionCall: calculate [line 56]
+      Identifier: price [line 56]
+      DECIMAL_LITERAL: 2.5 [line 56]
+  CallStatement [line 59]
+    FunctionCall: greet [line 59]
+  Input: userName [line 62]
+  Output [line 63]
+    Identifier: userName [line 63]
+  Output [line 64]
+    Identifier: note [line 64]
+  Output [line 65]
+    Identifier: grade [line 65]
+  Output [line 66]
+    Identifier: newlineChar [line 66]
+  Output [line 67]
+    Identifier: active [line 67]
+  Output [line 68]
+    Identifier: arithmetic [line 68]
+  Output [line 69]
+    Identifier: adjustment [line 69]
+  Output [line 70]
+    Identifier: result [line 70]
+  Output [line 71]
+    Identifier: total [line 71]
+  Assignment: score [line 74]
+    BinaryExpression: - [line 74]
+      Identifier: score [line 74]
+      INTEGER_LITERAL: 1 [line 74]
+  Conditional [line 77]
+    BinaryExpression: || [line 77]
+      GroupedExpression [line 77]
+        BinaryExpression: && [line 77]
+          BinaryExpression: >= [line 77]
+            Identifier: score [line 77]
+            INTEGER_LITERAL: 50 [line 77]
+          BinaryExpression: == [line 77]
+            Identifier: active [line 77]
+            BOOLEAN_LITERAL: true [line 77]
+      UnaryExpression: ! [line 77]
+        GroupedExpression [line 77]
+          BinaryExpression: < [line 77]
+            Identifier: score [line 77]
+            INTEGER_LITERAL: 10 [line 77]
+    ThenBlock [line 77]
+      Output [line 79]
+        STRING_LITERAL: "Main route executed" [line 79]
+      Conditional [line 82]
+        BinaryExpression: && [line 82]
+          BinaryExpression: != [line 82]
+            Identifier: score [line 82]
+            INTEGER_LITERAL: 0 [line 82]
+          BinaryExpression: > [line 82]
+            Identifier: score [line 82]
+            INTEGER_LITERAL: 0 [line 82]
+        ThenBlock [line 82]
+          Output [line 83]
+            STRING_LITERAL: "Nested route executed" [line 83]
+        ElseBlock [line 85]
+          Output [line 86]
+            STRING_LITERAL: "Nested fallback executed" [line 86]
+    ElseBlock [line 90]
+      Output [line 91]
+        STRING_LITERAL: "Main fallback executed" [line 91]
+  Loop [line 95]
+    BinaryExpression: <= [line 95]
+      Identifier: counter [line 95]
+      INTEGER_LITERAL: 3 [line 95]
+    LoopBody [line 95]
+      Output [line 96]
+        Identifier: counter [line 96]
+      Assignment: counter [line 97]
+        BinaryExpression: + [line 97]
+          Identifier: counter [line 97]
+          INTEGER_LITERAL: 1 [line 97]
+SYNTAX ANALYSIS PASSED
+
+
+[ PHASE 3: SEMANTIC ANALYSIS ]
+
+========== SYMBOL TABLE ==========
+Name	Type	Scope	Line	Initialized
+score	byte	0	8	Yes
+counter	byte	0	9	Yes
+price	decimal	0	10	Yes
+userName	message	0	11	Yes
+grade	glyph	0	12	Yes
+newlineChar	glyph	0	13	Yes
+active	signal	0	14	Yes
+note	message	0	17	Yes
+arithmetic	byte	0	20	Yes
+adjustment	decimal	0	23	Yes
+result	byte	0	26	Yes
+total	decimal	0	27	Yes
+first	byte	2	40	Yes
+second	byte	2	40	Yes
+amount	decimal	3	45	Yes
+tax	decimal	3	45	Yes
+==================================
+
+========== SEMANTIC ERRORS ==========
+No semantic errors found.
+Total Errors: 0
+=====================================
+
+SEMANTIC ANALYSIS PASSED
+
+========== COMPILATION SUCCESSFUL ==========

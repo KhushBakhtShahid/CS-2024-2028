@@ -1,0 +1,100 @@
+
+connect {
+
+    // ========================================
+    // 1. GLOBAL VARIABLE DECLARATIONS
+    // ========================================
+
+    packet byte score = 85.
+    packet byte counter = 1.
+    packet decimal price = 12.5.
+    packet message userName.
+    packet glyph grade = 'A'.
+    packet glyph newlineChar = '\n'.
+    packet signal active = true.
+
+    // String with escape sequences
+    packet message note = "PING\nCompiler\tTest".
+
+    // Arithmetic operators: +, -, *, /, %
+    packet byte arithmetic = (10 + 5 * 2) - 6 / 2 % 3.
+
+    // Unary minus and decimal literal
+    packet decimal adjustment = -2.5.
+
+    // Variables that will receive function results later
+    packet byte result = 0.
+    packet decimal total = 0.0.
+
+
+    // ========================================
+    // 2. FUNCTION DEFINITIONS
+    // ========================================
+
+    // Void function
+    channel void greet() network {
+        broadcast("Welcome to PING").
+    }
+
+    // Function with two parameters and byte return
+    channel byte add(byte first, byte second) network {
+        respond first + second.
+    }
+
+    // Function with decimal parameters and return
+    channel decimal calculate(decimal amount, decimal tax) network {
+        respond amount + tax.
+    }
+
+
+    // ========================================
+    // 3. MAIN PROGRAM STATEMENTS
+    // ========================================
+
+    // Function calls inside expressions
+    update result to send add(10, 20).
+    update total to send calculate(price, 2.5).
+
+    // Standalone function call
+    send greet().
+
+    // Input and output
+    receive(userName).
+    broadcast(userName).
+    broadcast(note).
+    broadcast(grade).
+    broadcast(newlineChar).
+    broadcast(active).
+    broadcast(arithmetic).
+    broadcast(adjustment).
+    broadcast(result).
+    broadcast(total).
+
+    // Update statement
+    update score to score - 1.
+
+    // Conditional with logical and relational operators
+    route ((score >= 50 && active == true) || !(score < 10)) network {
+
+        broadcast("Main route executed").
+
+        // Nested conditional
+        route (score != 0 && score > 0) network {
+            broadcast("Nested route executed").
+        }
+        fallback network {
+            broadcast("Nested fallback executed").
+        }
+
+    }
+    fallback network {
+        broadcast("Main fallback executed").
+    }
+
+    // While loop
+    transmit (counter <= 3) network {
+        broadcast(counter).
+        update counter to counter + 1.
+    }
+
+} disconnect

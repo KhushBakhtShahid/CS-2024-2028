@@ -1,0 +1,9 @@
+connect {
+    packet byte count = 1.
+    channel byte add(byte first, byte second) network {
+        respond first + second.
+    }
+    update count to send add(count, 2).
+    broadcast(count).
+}
+disconnect
