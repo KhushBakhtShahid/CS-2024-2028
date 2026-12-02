@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Andaza - ML Electricity Bill Predictor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      min-height: 100vh;
+      display: block;
+      padding: 20px;
+    }
+    .container {
+      background: #fff; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      max-width: 680px; width: 100%; padding: 30px; margin: 20px auto;
+    }
+    .logo-header { text-align: center; margin-bottom: 25px; }
+
+    .logo-img {
+      width: 140px; height: auto; margin: 0 auto 15px; display: block; border-radius: 12px;
+    }
+
+    .app-title { font-size: 28px; font-weight: 700; color: #2e7d32; }
+    .app-subtitle { font-size: 14px; color: #666; margin-top: 5px; }
+
+    .lang-toggle { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
+    .lang-btn {
+      padding: 8px 18px; border: 2px solid #2e7d32; background: #fff; color: #2e7d32;
+      border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s;
+    }
+    .lang-btn.active, .lang-btn:hover { background: #2e7d32; color: #fff; }
+
+    .step-title {
+      font-size: 18px; color: #1b5e20; font-weight: 700;
+      margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #c8e6c9;
+      margin-top: 24px;
+    }
+    .sub-heading {
+      font-size: 14px; font-weight: 700; color: #2e7d32;
+      margin: 14px 0 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #c8e6c9; border-radius: 10px;
+      font-size: 14px; outline: none; transition: border 0.2s; background: #f9fff9;
+    }
+
+    input:read-only {
+      background-color: #e0e0e0;
+      color: #666;
+      cursor: not-allowed;
+      border-color: #ccc;
+    }
+
+    input:focus, select:focus { border-color: #2e7d32; background: #fff; }
+
+    .hidden { display: none !important; }
+
+    .btn {
+      width: 100%; padding: 14px; background: #2e7d32; color: #fff; border: none;
+      border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: background 0.2s, transform 0.1s; margin-top: 20px; letter-spacing: 0.5px;
+    }
+    .btn:hover { background: #1b5e20; } .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: #66bb6a; } .btn-secondary:hover { background: #4caf50; }
+    .btn-small {
+      width: auto; padding: 9px 14px; font-size: 13px; margin-top: 0; border-radius: 9px;
+    }
+    .btn-remove {
+      background: #ffebee; color: #c62828; border: 1px solid #ef9a9a;
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .btn-remove:hover { background: #ffcdd2; }
+
+    .appliance-card {
+      background: #f4fbf4; border: 1px solid #c8e6c9; border-radius: 12px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .appliance-card-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .appliance-card-title { font-weight: 700; color: #1b5e20; font-size: 14px; }
+
+    .community-card {
+      background: #f9fff9; border: 1.5px solid #c8e6c9; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .checkbox-label {
+      display: flex; align-items: center; gap: 8px; font-weight: 700;
+      color: #1b5e20; cursor: pointer; margin-bottom: 0; font-size: 14px;
+    }
+    .checkbox-label input[type="checkbox"],
+    .month-check input[type="checkbox"] {
+      width: auto; accent-color: #2e7d32; cursor: pointer; transform: scale(1.15);
+    }
+    .month-checks {
+      display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed #c8e6c9; padding-left: 24px;
+    }
+    .month-check {
+      display: flex; align-items: center; gap: 6px; font-size: 13px;
+      font-weight: 600; color: #333; cursor: pointer; margin-bottom: 0;
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border-radius: 16px;
+      padding: 25px; text-align: center; margin-bottom: 20px; border: 2px dashed #66bb6a;
+    }
+    .result-label { font-size: 14px; color: #555; font-weight: 600; margin-bottom: 8px; }
+    .result-units { font-size: 20px; color: #2e7d32; font-weight: 700; margin: 5px 0; }
+    .result-range { font-size: 34px; font-weight: 800; color: #2e7d32; letter-spacing: 1px; }
+    .result-sub { font-size: 13px; color: #777; margin-top: 5px; }
+
+    .breakdown-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+    .breakdown-table th, .breakdown-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+    .breakdown-table th { background: #f1f8e9; color: #1b5e20; font-weight: 700; }
+    .breakdown-table td:last-child { text-align: right; font-weight: 600; }
+    .total-row td { font-weight: 800; color: #2e7d32; font-size: 15px; border-top: 2px solid #2e7d32; }
+
+    .tips-section { background: #fff8e1; border-left: 5px solid #ffb300; padding: 15px 18px; border-radius: 10px; margin-bottom: 20px; }
+    .tips-title { font-weight: 700; color: #e65100; margin-bottom: 10px; font-size: 15px; }
+    .tips-list { list-style: none; }
+    .tips-list li { padding: 8px 0 8px 24px; position: relative; font-size: 14px; color: #444; line-height: 1.5; }
+    .tips-list li::before { content: "💡"; position: absolute; left: 0; }
+
+    .button-row { display: flex; gap: 10px; margin-top: 15px; }
+    .button-row .btn { margin-top: 0; flex: 1; }
+
+    #dashboard { margin-top: 24px; }
+    #dashboard h3 { font-size: 16px; color: #1b5e20; margin-bottom: 10px; text-align: center; }
+
+    @media (max-width: 560px) {
+      .container { padding: 20px; } .app-title { font-size: 22px; } .result-range { font-size: 26px; }
+      .button-row { flex-direction: column; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="logo-header">
+    <img src="logo.png" alt="Bijli Andaza Logo" class="logo-img" onerror="this.style.display='none'">
+    <div class="app-title">Bijli Andaza</div>
+    <div class="app-subtitle" id="subtitleText">Predict your next electricity bill</div>
+  </div>
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLanguage('English', this)">English</button>
+    <button class="lang-btn" onclick="setLanguage('Roman Urdu', this)">Roman Urdu</button>
+    <button class="lang-btn" onclick="setLanguage('اردو', this)">اردو</button>
+  </div>
+
+  <div id="formSection">
+    <div class="step-title">Step 1: Past 3 Months' Bills & Units</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Month 1 Units (kWh) (oldest)</label>
+        <input type="number" id="units1" placeholder="0" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Month 1 Bill (Rs) (oldest)</label>
+        <input type="number" id="bill1" placeholder="0" value="0" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Month 2 Units (kWh)</label>
+        <input type="number" id="units2" placeholder="0" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Month 2 Bill (Rs)</label>
+        <input type="number" id="bill2" placeholder="0" value="0" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Month 3 Units (kWh) (latest)</label>
+        <input type="number" id="units3" placeholder="0" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Month 3 Bill (Rs) (latest)</label>
+        <input type="number" id="bill3" placeholder="0" value="0" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Current Tariff (Rs/unit)</label>
+      <input type="number" id="tariff" step="0.01" value="25.33" readonly>
+    </div>
+
+    <div class="step-title">Step 2: AC Usage (Each of the 3 Months)</div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>How many ACs?</label>
+        <input type="number" id="ac_count" min="0" max="10" value="0">
+      </div>
+      <div class="form-group">
+        <label>AC Temperature (°C)</label>
+        <input type="number" id="ac_temp" min="16" max="30" value="24">
+      </div>
+    </div>
+
+    <div class="sub-heading">AC Hours per Day in Each Month</div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Month 1 AC Hrs/day</label>
+        <input type="number" id="ac_hours_m1" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 2 AC Hrs/day</label>
+        <input type="number" id="ac_hours_m2" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 3 AC Hrs/day</label>
+        <input type="number" id="ac_hours_m3" min="0" max="24" step="0.5" value="0">
+      </div>
+    </div>
+
+    <div class="step-title">Step 3: Heavy Appliances & Per-Month Usage</div>
+
+    <div class="sub-heading">Water Pump Hours/Day by Month</div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Month 1 Pump Hrs/day</label>
+        <input type="number" id="pump_m1" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 2 Pump Hrs/day</label>
+        <input type="number" id="pump_m2" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 3 Pump Hrs/day</label>
+        <input type="number" id="pump_m3" min="0" max="24" step="0.5" value="0">
+      </div>
+    </div>
+
+    <div class="sub-heading">Washing Machine Hours/Week by Month</div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Month 1 Washer Hrs/wk</label>
+        <input type="number" id="washer_m1" min="0" max="168" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 2 Washer Hrs/wk</label>
+        <input type="number" id="washer_m2" min="0" max="168" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 3 Washer Hrs/wk</label>
+        <input type="number" id="washer_m3" min="0" max="168" step="0.5" value="0">
+      </div>
+    </div>
+
+    <div class="appliance-card-header" style="margin-top: 14px;">
+      <div class="sub-heading" style="margin: 0;">Your Custom Heavy Appliances (e.g., Iron, Heater, Geyser, Fridge, Oven)</div>
+      <button type="button" class="btn btn-secondary btn-small" onclick="addCustomAppliance()">+ Add Appliance</button>
+    </div>
+    <div id="customAppliancesList"></div>
+
+    <div class="step-title">Step 4: Load Shedding, Community Usage & Weather</div>
+
+    <div class="sub-heading">Daily Load Shedding Hours in Each Month</div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Month 1 Shedding Hrs/day</label>
+        <input type="number" id="shedding_m1" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 2 Shedding Hrs/day</label>
+        <input type="number" id="shedding_m2" min="0" max="24" step="0.5" value="0">
+      </div>
+      <div class="form-group">
+        <label>Month 3 Shedding Hrs/day</label>
+        <input type="number" id="shedding_m3" min="0" max="24" step="0.5" value="0">
+      </div>
+    </div>
+
+    <div class="sub-heading">Community Usage & Events (Select All That Apply & Choose Months)</div>
+    <div id="communityOptions">
+      <div class="community-card">
+        <label class="checkbox-label">
+          <input type="checkbox" class="comm-type" value="wedding" onchange="toggleMonthChecks(this)">
+          Wedding Season / Family Guests
+        </label>
+        <div class="month-checks hidden">
+          <label class="month-check"><input type="checkbox" class="comm-month" value="1"> Month 1</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="2"> Month 2</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="3"> Month 3</label>
+        </div>
+      </div>
+
+      <div class="community-card">
+        <label class="checkbox-label">
+          <input type="checkbox" class="comm-type" value="muharram" onchange="toggleMonthChecks(this)">
+          Muharram / Community Gatherings
+        </label>
+        <div class="month-checks hidden">
+          <label class="month-check"><input type="checkbox" class="comm-month" value="1"> Month 1</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="2"> Month 2</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="3"> Month 3</label>
+        </div>
+      </div>
+
+      <div class="community-card">
+        <label class="checkbox-label">
+          <input type="checkbox" class="comm-type" value="transformer" onchange="toggleMonthChecks(this)">
+          Transformer / Voltage Issue in Area
+        </label>
+        <div class="month-checks hidden">
+          <label class="month-check"><input type="checkbox" class="comm-month" value="1"> Month 1</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="2"> Month 2</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="3"> Month 3</label>
+        </div>
+      </div>
+
+      <div class="community-card">
+        <label class="checkbox-label">
+          <input type="checkbox" class="comm-type" value="generator_ups" onchange="toggleMonthChecks(this)">
+          Extra UPS / Generator / Inverter Charging
+        </label>
+        <div class="month-checks hidden">
+          <label class="month-check"><input type="checkbox" class="comm-month" value="1"> Month 1</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="2"> Month 2</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="3"> Month 3</label>
+        </div>
+      </div>
+
+      <div class="community-card">
+        <label class="checkbox-label">
+          <input type="checkbox" class="comm-type" value="other" onchange="toggleMonthChecks(this)">
+          Other Community Usage
+        </label>
+        <div class="month-checks hidden">
+          <label class="month-check"><input type="checkbox" class="comm-month" value="1"> Month 1</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="2"> Month 2</label>
+          <label class="month-check"><input type="checkbox" class="comm-month" value="3"> Month 3</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 14px;">
+      <label>Expected Next Month Temperature (Auto-fetched for Lahore)</label>
+      <input type="number" id="expected_temp" value="28" readonly>
+    </div>
+
+    <button class="btn" id="calculateBtn" onclick="predictBill()">🔮 Predict My Next Bill</button>
+  </div>
+
+  <div id="resultSection" class="hidden">
+
+    <div id="dashboard">
+      <h3>📈 Consumption Trend (Units)</h3>
+      <canvas id="trendChart" height="140"></canvas>
+    </div>
+
+    <div class="result-box" style="margin-top: 20px;">
+      <div class="result-label">Predicted Next Month</div>
+      <div class="result-units" id="predictedUnits">0 Units</div>
+      <div class="result-range" id="resultRange">Rs 0 – Rs 0</div>
+      <div class="result-sub" id="resultSub">Calculated using ML Model & Tariff Module</div>
+    </div>
+
+    <table class="breakdown-table" id="breakdownTable">
+      <thead><tr><th>Component</th><th>Amount (Rs)</th></tr></thead>
+      <tbody id="breakdownBody"></tbody>
+    </table>
+
+    <div class="tips-section">
+      <div class="tips-title" id="tipsTitle">💡 Personalised Tips (Gemini AI)</div>
+      <ul class="tips-list" id="tipsList"></ul>
+    </div>
+
+    <div id="waFallback" class="hidden" style="text-align:center;font-size:13px;margin-top:12px;color:#555;">
+      WhatsApp didn't open? <a href="#" id="waWebLink" target="_blank" rel="noopener" style="color:#2e7d32;font-weight:700;">Use WhatsApp Web instead</a>
+    </div>
+    <div class="button-row">
+      <button class="btn btn-secondary" onclick="estimateAgain()">Estimate Again</button>
+      <button class="btn" onclick="shareOnWhatsApp()" id="shareBtn">💬 Share on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+// Same server when opened via http://localhost:5000, direct URL if index.html is opened as a file
+const API_URL = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+let currentLang = "English";
+let chartInstance = null;
+let lastResultData = null;
+let applianceCounter = 0;
+
+async function fetchWeather() {
+  try {
+    const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=31.55&longitude=74.34&current=temperature_2m");
+    const data = await res.json();
+    document.getElementById('expected_temp').value = Math.round(data.current.temperature_2m);
+  } catch (e) {
+    console.log("Weather API failed, defaulting to 28°C");
+    document.getElementById('expected_temp').value = 28;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  fetchWeather();
+  addCustomAppliance();
+});
+
+function renderTips(tips) {
+  const tipsList = document.getElementById('tipsList');
+  tipsList.innerHTML = '';
+  (tips || []).forEach(tip => {
+    const li = document.createElement('li');
+    li.textContent = (currentLang === 'اردو' && window.toUrduDigits) ? window.toUrduDigits(tip) : tip;
+    tipsList.appendChild(li);
+  });
+}
+
+async function refreshTipsForLanguage() {
+  if (!window._lastPayload || !window._lastResult) return;
+  if (window._lastPayload.language === currentLang) { renderTips(window._lastResult.tips); return; }
+  const lang = currentLang;
+  try {
+    const payload = Object.assign({}, window._lastPayload, { language: lang });
+    const res = await fetch(`${API_URL}/predict`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const fresh = await res.json();
+    if (!fresh.error && lang === currentLang) {
+      window._lastResult = fresh;
+      window._lastPayload = payload;
+      renderTips(fresh.tips);
+    }
+  } catch (e) { console.log('Could not refresh tips', e); }
+}
+
+function setLanguage(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (lang === 'اردو') {
+    document.body.style.direction = 'rtl';
+  } else {
+    document.body.style.direction = 'ltr';
+  }
+  if (window.applyLanguage) applyLanguage(lang);
+  refreshTipsForLanguage();
+  if (window._chartArgs && !document.getElementById('resultSection').classList.contains('hidden')) {
+    try { drawChart(...window._chartArgs); } catch (e) { console.log('Chart redraw failed', e); }
+  }
+}
+
+function toggleMonthChecks(checkboxEl) {
+  const card = checkboxEl.closest('.community-card');
+  const monthBox = card.querySelector('.month-checks');
+  if (checkboxEl.checked) {
+    monthBox.classList.remove('hidden');
+  } else {
+    monthBox.classList.add('hidden');
+    monthBox.querySelectorAll('.comm-month').forEach(m => { m.checked = false; });
+  }
+}
+
+function addCustomAppliance(name = "", m1 = 0, m2 = 0, m3 = 0) {
+  applianceCounter += 1;
+  const id = applianceCounter;
+  const container = document.getElementById('customAppliancesList');
+
+  const card = document.createElement('div');
+  card.className = 'appliance-card';
+  card.id = `appliance-${id}`;
+  card.innerHTML = `
+    <div class="appliance-card-header">
+      <span class="appliance-card-title">Custom Appliance #${id}</span>
+      <button type="button" class="btn-remove" onclick="removeAppliance(${id})">Remove</button>
+    </div>
+    <div class="form-group">
+      <label>Appliance Name</label>
+      <input type="text" class="app-name" placeholder="e.g., Iron, Geyser, Heater" value="${name}">
+    </div>
+    <div class="grid-3">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Month 1 Hrs/day</label>
+        <input type="number" class="app-m1" min="0" max="24" step="0.5" value="${m1}">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Month 2 Hrs/day</label>
+        <input type="number" class="app-m2" min="0" max="24" step="0.5" value="${m2}">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Month 3 Hrs/day</label>
+        <input type="number" class="app-m3" min="0" max="24" step="0.5" value="${m3}">
+      </div>
+    </div>
+  `;
+  container.appendChild(card);
+}
+
+function removeAppliance(id) {
+  const el = document.getElementById(`appliance-${id}`);
+  if (el) el.remove();
+}
+
+function collectCustomAppliances() {
+  const items = [];
+
+  document.querySelectorAll('.appliance-card').forEach(card => {
+    const name = card.querySelector('.app-name').value.trim();
+    const h1 = parseFloat(card.querySelector('.app-m1').value) || 0;
+    const h2 = parseFloat(card.querySelector('.app-m2').value) || 0;
+    const h3 = parseFloat(card.querySelector('.app-m3').value) || 0;
+
+    if (name || h1 > 0 || h2 > 0 || h3 > 0) {
+      items.push({
+        name: name || "Custom Appliance",
+        hours_by_month: { month_1: h1, month_2: h2, month_3: h3 }
+      });
+    }
+  });
+
+  return items;
+}
+
+function collectCommunitySelections() {
+  const selections = [];
+  document.querySelectorAll('.community-card').forEach(card => {
+    const typeBox = card.querySelector('.comm-type');
+    if (typeBox && typeBox.checked) {
+      const months = Array.from(card.querySelectorAll('.comm-month:checked')).map(m => Number(m.value));
+      selections.push({
+        event: typeBox.value,
+        months
+      });
+    }
+  });
+  return selections;
+}
+
+async function predictBill() {
+  const btn = document.getElementById('calculateBtn');
+  btn.textContent = "Calculating...";
+  btn.disabled = true;
+
+  const ac1 = parseFloat(document.getElementById('ac_hours_m1').value) || 0;
+  const ac2 = parseFloat(document.getElementById('ac_hours_m2').value) || 0;
+  const ac3 = parseFloat(document.getElementById('ac_hours_m3').value) || 0;
+
+  const pump1 = parseFloat(document.getElementById('pump_m1').value) || 0;
+  const pump2 = parseFloat(document.getElementById('pump_m2').value) || 0;
+  const pump3 = parseFloat(document.getElementById('pump_m3').value) || 0;
+
+  const washer1 = parseFloat(document.getElementById('washer_m1').value) || 0;
+  const washer2 = parseFloat(document.getElementById('washer_m2').value) || 0;
+  const washer3 = parseFloat(document.getElementById('washer_m3').value) || 0;
+
+  const shed1 = parseFloat(document.getElementById('shedding_m1').value) || 0;
+  const shed2 = parseFloat(document.getElementById('shedding_m2').value) || 0;
+  const shed3 = parseFloat(document.getElementById('shedding_m3').value) || 0;
+
+  const customAppliances = collectCustomAppliances();
+  const communitySelections = collectCommunitySelections();
+
+  const avgAcHours = Number(((ac1 + ac2 + ac3) / 3).toFixed(2));
+  const avgPumpHours = Number(((pump1 + pump2 + pump3) / 3).toFixed(2));
+  const avgWasherHours = Number(((washer1 + washer2 + washer3) / 3).toFixed(2));
+  const avgShedding = Number(((shed1 + shed2 + shed3) / 3).toFixed(2));
+
+  const payload = {
+    // Backend/model order: *_1 = most recent month, *_3 = oldest month
+    units_1: parseFloat(document.getElementById('units3').value) || 0,
+    units_2: parseFloat(document.getElementById('units2').value) || 0,
+    units_3: parseFloat(document.getElementById('units1').value) || 0,
+    bill_1:  parseFloat(document.getElementById('bill3').value) || 0,
+    tariff:  parseFloat(document.getElementById('tariff').value) || 25.33,
+    ac_count: parseFloat(document.getElementById('ac_count').value) || 0,
+    ac_hours: avgAcHours,
+    ac_hours_by_month: { month_1: ac1, month_2: ac2, month_3: ac3 },
+    ac_temp:  parseFloat(document.getElementById('ac_temp').value) || 24,
+    water_pump_hours: avgPumpHours,
+    water_pump_hours_by_month: { month_1: pump1, month_2: pump2, month_3: pump3 },
+    washing_machine_hours: avgWasherHours,
+    washing_machine_hours_by_month: { month_1: washer1, month_2: washer2, month_3: washer3 },
+    custom_appliances: customAppliances,
+    load_shedding: avgShedding,
+    load_shedding_by_month: { month_1: shed1, month_2: shed2, month_3: shed3 },
+    community_events: communitySelections,
+    community_event: communitySelections.length ? communitySelections.map(s => s.event).join(', ') : 'none',
+    expected_temp: parseFloat(document.getElementById('expected_temp').value) || 28,
+    language: currentLang
+  };
+
+  if (payload.units_1 === 0 || payload.units_2 === 0 || payload.units_3 === 0) {
+    alert("Please enter units for all 3 past months so the ML model can predict.");
+    btn.textContent = "🔮 Predict My Next Bill";
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+      alert("Error: " + data.error);
+      btn.textContent = "🔮 Predict My Next Bill";
+      btn.disabled = false;
+      return;
+    }
+
+    lastResultData = data;
+    window._lastPayload = payload;
+    showResults(data, payload);
+
+  } catch (err) {
+    alert("Failed to connect to backend. Is app.py running? Open http://localhost:5000");
+  }
+
+  btn.textContent = "🔮 Predict My Next Bill";
+  btn.disabled = false;
+}
+
+function showResults(data, inputs) {
+  window._lastResult = data;
+  const wf = document.getElementById('waFallback');
+  if (wf) wf.classList.add('hidden');
+  document.getElementById('formSection').classList.add('hidden');
+  document.getElementById('resultSection').classList.remove('hidden');
+
+  document.getElementById('predictedUnits').textContent = `${data.predicted_units} Units`;
+  document.getElementById('resultRange').textContent = `Rs ${data.bill.range_low.toLocaleString()} – Rs ${data.bill.range_high.toLocaleString()}`;
+  document.getElementById('resultSub').textContent = `Model: ${data.model_used.toUpperCase()} | Error ±${data.model_mae} units`;
+
+  const tbody = document.getElementById('breakdownBody');
+  tbody.innerHTML = `
+    <tr><td>Base Energy Cost</td><td>Rs ${data.bill.energy_cost || 0}</td></tr>
+    <tr><td>GST (17%)</td><td>Rs ${data.bill.gst || 0}</td></tr>
+    <tr><td>Income Tax (10%)</td><td>Rs ${data.bill.income_tax || 0}</td></tr>
+    <tr><td>Fixed & Meter Rent</td><td>Rs ${((data.bill.fixed_charge || 0) + (data.bill.meter_rent || 0)).toLocaleString()}</td></tr>
+    <tr><td>Electricity Duty</td><td>Rs ${data.bill.electricity_duty || 0}</td></tr>
+    <tr class="total-row"><td>Total Estimated Bill</td><td>Rs ${Math.round(data.bill.total_bill || 0).toLocaleString()}</td></tr>
+  `;
+
+  renderTips(data.tips);
+
+  try { drawChart(inputs, data.predicted_units); }
+  catch (e) { console.log('Chart unavailable (offline?)', e); document.getElementById('dashboard').classList.add('hidden'); }
+}
+
+const CHART_UR = { 'Month 1': 'مہینہ 1', 'Month 2': 'مہینہ 2', 'Month 3': 'مہینہ 3', 'Predicted': 'اندازہ', 'Units Consumed': 'استعمال شدہ یونٹس' };
+const CHART_RU = { 'Month 1': 'Mahina 1', 'Month 2': 'Mahina 2', 'Month 3': 'Mahina 3', 'Predicted': 'Andaza', 'Units Consumed': 'Istemal shuda units' };
+function chartText(t) {
+  if (currentLang === 'اردو') return window.toUrduDigits(CHART_UR[t] || t);
+  if (currentLang === 'Roman Urdu') return CHART_RU[t] || t;
+  return t;
+}
+
+function drawChart(inputs, predicted) {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  window._chartArgs = [inputs, predicted];
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Month 1', 'Month 2', 'Month 3', 'Predicted'].map(chartText),
+      datasets: [{
+        label: chartText('Units Consumed'),
+        data: [inputs.units_3, inputs.units_2, inputs.units_1, predicted],
+        borderColor: '#2e7d32',
+        backgroundColor: 'rgba(46,125,50,0.15)',
+        fill: true,
+        tension: 0.3,
+        pointBackgroundColor: ['#66bb6a', '#66bb6a', '#66bb6a', '#e65100'],
+        pointRadius: 6,
+      }]
+    },
+    options: {
+      locale: currentLang === 'اردو' ? 'ur-PK-u-nu-arabext' : 'en-US',
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: false } }
+    }
+  });
+}
+
+function estimateAgain() {
+  document.getElementById('resultSection').classList.add('hidden');
+  document.getElementById('formSection').classList.remove('hidden');
+
+  document.getElementById('units1').value = 0;
+  document.getElementById('units2').value = 0;
+  document.getElementById('units3').value = 0;
+  document.getElementById('bill1').value = 0;
+  document.getElementById('bill2').value = 0;
+  document.getElementById('bill3').value = 0;
+
+  document.getElementById('ac_count').value = 0;
+  document.getElementById('ac_hours_m1').value = 0;
+  document.getElementById('ac_hours_m2').value = 0;
+  document.getElementById('ac_hours_m3').value = 0;
+  document.getElementById('ac_temp').value = 24;
+
+  document.getElementById('pump_m1').value = 0;
+  document.getElementById('pump_m2').value = 0;
+  document.getElementById('pump_m3').value = 0;
+
+  document.getElementById('washer_m1').value = 0;
+  document.getElementById('washer_m2').value = 0;
+  document.getElementById('washer_m3').value = 0;
+
+  document.getElementById('shedding_m1').value = 0;
+  document.getElementById('shedding_m2').value = 0;
+  document.getElementById('shedding_m3').value = 0;
+
+  document.querySelectorAll('.comm-type').forEach(cb => {
+    cb.checked = false;
+    toggleMonthChecks(cb);
+  });
+
+  document.getElementById('customAppliancesList').innerHTML = '';
+  applianceCounter = 0;
+  addCustomAppliance();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const SHARE_TEXT = {
+  "English":    { title: "Bijli Andaza ML Prediction", units: "Predicted Units", range: "Bill Range", total: "Total Estimated", tips: "Energy Saving Tips", cta: "Try it yourself: Bijli Andaza App", first: "Please calculate your bill first before sharing." },
+  "Roman Urdu": { title: "Bijli Andaza ML Andaza", units: "Andazan Units", range: "Bill ki Range", total: "Kul Andazan Bill", tips: "Bijli Bachane ke Tips", cta: "Khud try karein: Bijli Andaza App", first: "Share karne se pehle apna bill calculate karein." },
+  "اردو":       { title: "بجلی اندازہ ایم ایل پیشگوئی", units: "متوقع یونٹس", range: "بل کی حد", total: "کل متوقع بل", tips: "بجلی بچانے کے مشورے", cta: "خود آزمائیں: بجلی اندازہ ایپ", first: "شیئر کرنے سے پہلے اپنا بل کیلکولیٹ کریں۔" }
+};
+
+async function shareOnWhatsApp() {
+  const T = SHARE_TEXT[currentLang] || SHARE_TEXT["English"];
+  if (!window._lastResult || !window._lastPayload) {
+    alert(T.first);
+    return;
+  }
+
+  let d = window._lastResult;
+
+  // If the language was changed after predicting, fetch the tips again in the new language
+  if (window._lastPayload.language !== currentLang) {
+    const shareBtn = document.getElementById('shareBtn');
+    const oldLabel = shareBtn.textContent;
+    shareBtn.disabled = true;
+    try {
+      const payload = Object.assign({}, window._lastPayload, { language: currentLang });
+      const res = await fetch(`${API_URL}/predict`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const fresh = await res.json();
+      if (!fresh.error) {
+        d = fresh;
+        window._lastResult = fresh;
+        window._lastPayload = payload;
+        renderTips(fresh.tips);
+      }
+    } catch (e) {
+      console.log('Could not refresh tips in the new language', e);
+    }
+    shareBtn.disabled = false;
+    shareBtn.textContent = oldLabel;
+    if (window.applyLanguage) applyLanguage(currentLang);
+  }
+
+  const lowRange = d.bill.range_low;
+  const highRange = d.bill.range_high;
+  const totalBill = d.bill.total_bill;
+
+  // Gemini already numbers its tips ("1. ..."), so remove that before numbering ourselves
+  const stripNum = t => String(t).replace(/^\s*(?:[0-9\u06F0-\u06F9\u0660-\u0669]+[.)\-:\u06D4]\s*|[-•*]\s*)/, '');
+  const tipsText = Array.isArray(d.tips) && d.tips.length
+    ? `\n\n💡 ${T.tips}:\n${d.tips.map((tip, index) => `${index + 1}. ${stripNum(tip)}`).join('\n')}`
+    : '';
+
+  const message =
+    `⚡ *${T.title}*\n\n` +
+    `${T.units}: *${d.predicted_units}*\n` +
+    `${T.range}: *Rs ${lowRange.toLocaleString()} – Rs ${highRange.toLocaleString()}*\n` +
+    `${T.total}: *Rs ${Math.round(totalBill).toLocaleString()}*` +
+    `${tipsText}\n\n` +
+    `${T.cta}`;
+
+  const finalMessage = currentLang === 'اردو' ? window.toUrduDigits(message) : message;
+  const encoded = encodeURIComponent(finalMessage);
+  const appUrl = `whatsapp://send?text=${encoded}`;      // opens the WhatsApp app
+  const webUrl = `https://wa.me/?text=${encoded}`;       // WhatsApp Web fallback
+
+  document.getElementById('waWebLink').href = webUrl;
+  document.getElementById('waFallback').classList.remove('hidden');
+  window.location.href = appUrl;
+}
+</script>
+</body>
+</html>
